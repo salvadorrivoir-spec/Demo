@@ -382,7 +382,10 @@
           <p class="demo-copy">Combiná núcleos de energía iguales en un tablero 4×4. Deslizá para fusionarlos, sumá puntos y llevá el reactor hasta 2048.</p>
           <div class="actions">
             <a class="button button-primary" href="reactor-cosmico.html">
-              <span aria-hidden="true">▶</span> Jugar Reactor
+              <span aria-hidden="true">▶</span> Jugar DEMO
+            </a>
+            <a class="button button-share" id="reactorWhatsappShare" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+              <span aria-hidden="true">↗</span> Compartir DEMO
             </a>
           </div>
           <p class="fine-print">FLECHAS / WASD · CONTROLES TÁCTILES · RÉCORD GUARDADO</p>
@@ -429,6 +432,10 @@
     document.getElementById("whatsappShare").href =
       whatsappUrl;
     document.getElementById("demoWhatsappShare").href = whatsappUrl;
+    const reactorUrl = "https://salvadorrivoir-spec.github.io/Demo/reactor-cosmico.html";
+    const reactorShareText = `⚛️ ¡Probá Reactor Cósmico de ASTRO BITS! Fusioná núcleos de energía y llevá el reactor hasta 2048. Jugalo gratis: ${reactorUrl}`;
+    document.getElementById("reactorWhatsappShare").href =
+      `https://wa.me/?text=${encodeURIComponent(reactorShareText)}`;
   </script>
 </body>
 </html>
