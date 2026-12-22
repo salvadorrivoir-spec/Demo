@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070713">
+  <meta name="description" content="Volvé a los 80 con ASTRO BITS: destruí asteroides y enfrentá al UFO. Gratis, en PC o móvil y sin descargas.">
+  <meta property="og:title" content="ASTRO BITS · 80s Arcade">
+  <meta property="og:description" content="Destruí asteroides y al UFO enemigo. Jugá gratis en PC o móvil, sin descargas.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://comfy-pika-5f6b6d.netlify.app/">
+  <meta property="og:image" content="https://comfy-pika-5f6b6d.netlify.app/preview.jpg">
+  <meta property="og:locale" content="es_AR">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>ASTRO BITS · 80s Arcade</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --cyan: #00f5ff;
+      --pink: #ff37e8;
+      --ink: #070713;
+      --muted: #a7b3c9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: #f5fbff;
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(35, 18, 83, .55), transparent 55%),
+        radial-gradient(ellipse at 10% 85%, rgba(0, 245, 255, .09), transparent 35%),
+        var(--ink);
+      font-family: "Courier New", monospace;
+    }
+
+    a { color: inherit; }
+
+    .page {
+      width: min(100% - 32px, 1040px);
+      margin: 0 auto;
+      padding: 28px 0 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 52px;
+    }
+
+    .brand {
+      color: var(--cyan);
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: .16em;
+      text-decoration: none;
+      text-shadow: 0 0 16px rgba(0, 245, 255, .6);
+    }
+
+    .era {
+      color: #ffe84a;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: .18em;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: clamp(32px, 6vw, 72px);
+    }
+
+    .eyebrow {
+      margin: 0 0 15px;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(48px, 8vw, 88px);
+      line-height: .9;
+      letter-spacing: -.08em;
+      text-transform: uppercase;
+    }
+
+    h1 span {
+      display: block;
+      margin-top: 10px;
+      color: var(--pink);
+      text-shadow: 0 0 28px rgba(255, 55, 232, .5);
+    }
+
+    .intro {
+      max-width: 470px;
+      margin: 24px 0 28px;
+      color: #d3d9e8;
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 52px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 20px;
+      border: 1px solid var(--cyan);
+      border-radius: 8px;
+      color: var(--cyan);
+      background: rgba(0, 245, 255, .08);
+      box-shadow: 0 0 20px rgba(0, 245, 255, .14), inset 0 0 14px rgba(0, 245, 255, .06);
+      font: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: .08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      background: rgba(0, 245, 255, .16);
+      box-shadow: 0 0 28px rgba(0, 245, 255, .28);
+    }
+
+    .button-primary {
+      color: #061116;
+      background: var(--cyan);
+      box-shadow: 0 0 28px rgba(0, 245, 255, .3);
+    }
+
+    .button-primary:hover { background: #75fbff; }
+
+    .button-share {
+      border-color: #35df8a;
+      color: #7fffb5;
+      background: rgba(37, 211, 102, .08);
+      box-shadow: 0 0 18px rgba(37, 211, 102, .12);
+    }
+
+    .button-share:hover {
+      background: rgba(37, 211, 102, .16);
+      box-shadow: 0 0 24px rgba(37, 211, 102, .25);
+    }
+
+    .fine-print {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .08em;
+    }
+
+    .preview {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(0, 245, 255, .65);
+      border-radius: 14px;
+      background: #080b1b;
+      box-shadow: 0 0 34px rgba(0, 245, 255, .18), 0 0 70px rgba(255, 55, 232, .12);
+    }
+
+    .preview::after {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 28px rgba(0, 245, 255, .12);
+      content: "";
+      pointer-events: none;
+    }
+
+    .preview img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 70px;
+    }
+
+    .feature {
+      padding: 18px;
+      border: 1px solid rgba(0, 245, 255, .2);
+      border-radius: 9px;
+      background: rgba(12, 17, 37, .7);
+    }
+
+    .feature strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--cyan);
+      font-size: 12px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .feature p {
+      margin: 0;
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 52px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(0, 245, 255, .15);
+      color: #75839b;
+      font-size: 11px;
+      letter-spacing: .08em;
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 560px); padding-top: 20px; }
+      header { margin-bottom: 36px; }
+      .hero { grid-template-columns: 1fr; gap: 30px; }
+      .intro { font-size: 16px; }
+      .preview { grid-row: 1; }
+      .features { grid-template-columns: 1fr; gap: 10px; margin-top: 42px; }
+      .feature { padding: 15px; }
+      footer { margin-top: 36px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="#inicio" aria-label="ASTRO BITS, inicio">ASTRO BITS</a>
+      <span class="era">· 80s ARCADE ·</span>
+    </header>
+
+    <main id="inicio">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Una misión de otra época</p>
+          <h1 id="hero-title">Astro<span>Bits</span></h1>
+          <p class="intro">Destruí asteroides, esquivá peligros y enfrentá al UFO enemigo. El clásico espíritu arcade de los 80, listo para jugar.</p>
+          <div class="actions">
+            <a class="button button-primary" href="https://comfy-pika-5f6b6d.netlify.app/" target="_blank" rel="noopener noreferrer">
+              <span aria-hidden="true">▶</span> Jugar gratis
+            </a>
+            <a class="button button-share" id="whatsappShare" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+              <span aria-hidden="true">↗</span> Compartir por WhatsApp
+            </a>
+            <a class="button" href="nibble-cosmico.html">
+              <span aria-hidden="true">✦</span> Prototipo: Nibble Cósmico
+            </a>
+          </div>
+          <p class="fine-print">PC · MÓVIL · SIN DESCARGAS</p>
+        </div>
+
+        <div class="preview">
+          <img src="preview.jpg" alt="ASTRO BITS: videojuego arcade de asteroides con estética neon de los años 80">
+        </div>
+      </section>
+
+      <section class="features" aria-label="Características del juego">
+        <article class="feature">
+          <strong>Arcade clásico</strong>
+          <p>Sobreviví oleadas de asteroides y cuidate del UFO enemigo.</p>
+        </article>
+        <article class="feature">
+          <strong>Jugá a tu manera</strong>
+          <p>Teclado en PC o controles táctiles en el celular.</p>
+        </article>
+        <article class="feature">
+          <strong>Entrá y jugá</strong>
+          <p>Gratis, desde el navegador y sin instalar nada.</p>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <span>ASTRO BITS · 80s ARCADE</span>
+      <span>Creado por SR.ProducIAn</span>
+    </footer>
+  </div>
+
+  <script>
+    const gameUrl = "https://comfy-pika-5f6b6d.netlify.app/";
+    const shareText = `🚀 ¡Probá ASTRO BITS! Destruí asteroides y enfrentá al UFO en este arcade gratis para PC y móvil, sin descargas: ${gameUrl}`;
+    document.getElementById("whatsappShare").href =
+      `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  </script>
+</body>
+</html>
