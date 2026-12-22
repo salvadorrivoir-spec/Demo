@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070713">
+  <meta name="description" content="Probá Nibble Cósmico, un prototipo arcade de AstroBits: recolectá bits, esquivá chatarra espacial y perseguí pulsos estelares.">
+  <title>Nibble Cósmico · ASTRO BITS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --cyan: #00f5ff;
+      --pink: #ff37e8;
+      --yellow: #ffe84a;
+      --ink: #070713;
+      --muted: #a7b3c9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: #f5fbff;
+      background:
+        radial-gradient(ellipse at 50% 30%, rgba(35, 18, 83, .55), transparent 58%),
+        radial-gradient(ellipse at 10% 85%, rgba(0, 245, 255, .09), transparent 35%),
+        var(--ink);
+      font-family: "Courier New", monospace;
+    }
+
+    button, a { font: inherit; }
+    a { color: inherit; }
+
+    .page {
+      width: min(100% - 28px, 760px);
+      margin: 0 auto;
+      padding: 22px 0 30px;
+    }
+
+    header, .topline, .actions, .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    header { margin-bottom: 22px; }
+
+    .brand {
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .16em;
+      text-decoration: none;
+      text-shadow: 0 0 16px rgba(0, 245, 255, .55);
+    }
+
+    .back {
+      color: var(--muted);
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .back:hover { color: var(--cyan); }
+
+    .game-card {
+      padding: clamp(14px, 3vw, 24px);
+      border: 1px solid rgba(0, 245, 255, .38);
+      border-radius: 14px;
+      background: rgba(8, 11, 27, .88);
+      box-shadow: 0 0 34px rgba(0, 245, 255, .12), 0 0 70px rgba(255, 55, 232, .08);
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--yellow);
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--cyan);
+      font-size: clamp(25px, 6vw, 38px);
+      letter-spacing: -.06em;
+      text-shadow: 0 0 20px rgba(0, 245, 255, .35);
+    }
+
+    .subtitle {
+      margin: 8px 0 18px;
+      color: #c3cce0;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .hud {
+      justify-content: flex-start;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: .08em;
+    }
+
+    .hud span { color: var(--muted); }
+    .hud strong { color: var(--cyan); }
+    .hud .best strong { color: var(--yellow); }
+
+    .board-wrap {
+      position: relative;
+      width: min(100%, 600px);
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid rgba(0, 245, 255, .55);
+      border-radius: 8px;
+      background: #080b1b;
+      box-shadow: 0 0 24px rgba(0, 245, 255, .12), inset 0 0 28px rgba(0, 245, 255, .08);
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      image-rendering: pixelated;
+    }
+
+    .actions {
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .button {
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid var(--cyan);
+      border-radius: 7px;
+      color: var(--cyan);
+      background: rgba(0, 245, 255, .08);
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: .08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .button-primary {
+      color: #061116;
+      background: var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 245, 255, .22);
+    }
+
+    .button:hover { background-color: rgba(0, 245, 255, .18); }
+    .button-primary:hover { background: #75fbff; }
+    .button:disabled { opacity: .48; cursor: not-allowed; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 54px);
+      grid-template-rows: repeat(2, 48px);
+      justify-content: center;
+      gap: 7px;
+      margin: 17px auto 0;
+      touch-action: manipulation;
+    }
+
+    .control {
+      border: 1px solid rgba(0, 245, 255, .55);
+      border-radius: 8px;
+      color: var(--cyan);
+      background: rgba(0, 245, 255, .09);
+      font-size: 20px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .control:active { background: rgba(0, 245, 255, .25); }
+    .control-up { grid-column: 2; grid-row: 1; }
+    .control-left { grid-column: 1; grid-row: 2; }
+    .control-down { grid-column: 2; grid-row: 2; }
+    .control-right { grid-column: 3; grid-row: 2; }
+
+    .help {
+      margin: 15px 0 0;
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 18px;
+      margin-top: 12px;
+      color: #c4cce0;
+      font-size: 10px;
+      letter-spacing: .04em;
+    }
+
+    .legend b { color: var(--cyan); }
+    .legend .pulse { color: var(--pink); }
+    .legend .debris { color: var(--yellow); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 480px) {
+      .page { padding-top: 16px; }
+      .game-card { padding: 14px 12px; }
+      .hud { justify-content: space-between; gap: 4px; font-size: 10px; }
+      .help { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="index.html">ASTRO BITS</a>
+      <a class="back" href="index.html">← Volver a la portada</a>
+    </header>
+
+    <main class="game-card">
+      <p class="eyebrow">Prototipo arcade · Nivel 01</p>
+      <h1>Nibble Cósmico</h1>
+      <p class="subtitle">Recolectá bits para crecer. La chatarra espacial no perdona, pero el pulso estelar vale el riesgo.</p>
+
+      <div class="hud" aria-label="Puntaje">
+        <span>PUNTAJE <strong id="score">00</strong></span>
+        <span class="best">RÉCORD <strong id="best">00</strong></span>
+        <span id="status">LISTO</span>
+      </div>
+
+      <div class="board-wrap">
+        <canvas id="board" width="600" height="600" tabindex="0" aria-label="Tablero de Nibble Cósmico. Usá las flechas o WASD para dirigir la nave serpiente.">
+          Tu navegador no admite el tablero de juego.
+        </canvas>
+      </div>
+
+      <div class="actions">
+        <button class="button button-primary" id="startButton" type="button">Iniciar misión</button>
+        <button class="button" id="pauseButton" type="button" disabled>Pausar</button>
+        <button class="button" id="soundButton" type="button" aria-pressed="true">♪ Sonido activo</button>
+      </div>
+
+      <div class="controls" aria-label="Controles táctiles">
+        <button class="control control-up" type="button" data-direction="up" aria-label="Arriba">▲</button>
+        <button class="control control-left" type="button" data-direction="left" aria-label="Izquierda">◀</button>
+        <button class="control control-down" type="button" data-direction="down" aria-label="Abajo">▼</button>
+        <button class="control control-right" type="button" data-direction="right" aria-label="Derecha">▶</button>
+      </div>
+
+      <p class="help">Teclado: flechas o WASD · Espacio: pausa<br>En pantalla táctil: botones o deslizá sobre el tablero.</p>
+      <div class="legend" aria-label="Elementos del juego">
+        <span><b>■ BIT</b> +10 puntos</span>
+        <span class="pulse">✦ PULSO +30 · desaparece pronto</span>
+        <span class="debris">◆ CHATARRA · evita el choque</span>
+      </div>
+      <p class="sr-only" id="announcement" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("board");
+      const ctx = canvas.getContext("2d");
+      const scoreElement = document.getElementById("score");
+      const bestElement = document.getElementById("best");
+      const statusElement = document.getElementById("status");
+      const announcement = document.getElementById("announcement");
+      const startButton = document.getElementById("startButton");
+      const pauseButton = document.getElementById("pauseButton");
+      const soundButton = document.getElementById("soundButton");
+      const gridSize = 20;
+      const cellSize = canvas.width / gridSize;
+      const directions = {
+        up: { x: 0, y: -1 },
+        down: { x: 0, y: 1 },
+        left: { x: -1, y: 0 },
+        right: { x: 1, y: 0 }
+      };
+      const stars = Array.from({ length: 72 }, (_, index) => ({
+        x: (index * 97 + 31) % canvas.width,
+        y: (index * 173 + 47) % canvas.height,
+        size: index % 5 === 0 ? 2 : 1,
+        alpha: 0.18 + ((index * 13) % 55) / 100
+      }));
+
+      let snake;
+      let direction;
+      let nextDirection;
+      let food;
+      let pulse;
+      let obstacles;
+      let score = 0;
+      let best = Number(localStorage.getItem("astroBitsNibbleBest") || 0);
+      let state = "ready";
+      let lastFrame = 0;
+      let accumulator = 0;
+      let stepDuration = 170;
+      let pulseExpiresAt = 0;
+      let swipeStart = null;
+      let audioContext = null;
+      let musicGain = null;
+      let effectsGain = null;
+      let musicTimer = null;
+      let nextNoteTime = 0;
+      let melodyIndex = 0;
+      let soundEnabled = true;
+
+      bestElement.textContent = String(best).padStart(2, "0");
+
+      function updateSoundButton() {
+        soundButton.textContent = soundEnabled ? "♪ Sonido activo" : "♪ Sonido apagado";
+        soundButton.setAttribute("aria-pressed", String(soundEnabled));
+      }
+
+      function playTone(frequency, duration, waveform, volume, startAt, output, endFrequency, filterFrequency) {
+        if (!audioContext || !soundEnabled) return;
+        const oscillator = audioContext.createOscillator();
+        const envelope = audioContext.createGain();
+        const filter = audioContext.createBiquadFilter();
+        const start = startAt === undefined ? audioContext.currentTime : startAt;
+        const end = start + duration;
+
+        oscillator.type = waveform;
+        oscillator.frequency.setValueAtTime(frequency, start);
+        if (endFrequency) oscillator.frequency.exponentialRampToValueAtTime(endFrequency, end);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(filterFrequency || 7000, start);
+        filter.Q.value = 0.7;
+        envelope.gain.setValueAtTime(0.0001, start);
+        envelope.gain.linearRampToValueAtTime(volume, start + Math.min(0.035, duration / 3));
+        envelope.gain.exponentialRampToValueAtTime(0.0001, end);
+        oscillator.connect(filter);
+        filter.connect(envelope);
+        envelope.connect(output);
+        oscillator.start(start);
+        oscillator.stop(end + 0.02);
+      }
+
+      function scheduleMelody() {
+        if (!audioContext || !soundEnabled) return;
+        const beatDuration = 60 / 96;
+        const melody = [
+          440, 523.25, 659.25, 523.25,
+          392, 523.25, 587.33, 392,
+          349.23, 440, 523.25, 440,
+          329.63, 392, 493.88, 392
+        ];
+        const progression = [
+          { bass: 110, chord: [220, 261.63, 329.63] },
+          { bass: 87.31, chord: [174.61, 220, 261.63] },
+          { bass: 65.41, chord: [130.81, 164.81, 196] },
+          { bass: 98, chord: [196, 246.94, 293.66] }
+        ];
+        const horizon = audioContext.currentTime + 0.16;
+
+        while (nextNoteTime < horizon) {
+          const step = melodyIndex % melody.length;
+          const harmony = progression[Math.floor(step / 4)];
+          const note = melody[step];
+          playTone(note, beatDuration * 0.36, "square", 0.045, nextNoteTime, musicGain, null, 2600);
+          playTone(note, beatDuration * 0.32, "triangle", 0.035, nextNoteTime, musicGain, null, 4200);
+
+          if (step % 2 === 0) {
+            const bassNote = step % 4 === 0 ? harmony.bass : harmony.bass * 1.5;
+            playTone(bassNote, beatDuration * 0.78, "triangle", 0.11, nextNoteTime, musicGain, null, 900);
+          }
+          if (step % 4 === 0) {
+            harmony.chord.forEach((frequency) => {
+              playTone(frequency, beatDuration * 1.75, "sine", 0.035, nextNoteTime, musicGain, null, 1600);
+            });
+          }
+          if (step % 8 === 0) {
+            playTone(92, 0.17, "sine", 0.075, nextNoteTime, musicGain, 46, 500);
+          }
+          melodyIndex += 1;
+          nextNoteTime += beatDuration / 2;
+        }
+      }
+
+      function startMelody() {
+        if (musicTimer || !audioContext || !soundEnabled) return;
+        nextNoteTime = audioContext.currentTime + 0.04;
+        scheduleMelody();
+        musicTimer = window.setInterval(scheduleMelody, 50);
+      }
+
+      function enableSound() {
+        if (!soundEnabled) return;
+        if (!audioContext) {
+          const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextConstructor) {
+            soundEnabled = false;
+            updateSoundButton();
+            announcement.textContent = "Este navegador no admite audio Web Audio.";
+            return;
+          }
+
+          audioContext = new AudioContextConstructor();
+          const masterGain = audioContext.createGain();
+          musicGain = audioContext.createGain();
+          effectsGain = audioContext.createGain();
+          masterGain.gain.value = 0.62;
+          musicGain.gain.value = 0.72;
+          effectsGain.gain.value = 0.78;
+          musicGain.connect(masterGain);
+          effectsGain.connect(masterGain);
+          masterGain.connect(audioContext.destination);
+        }
+
+        audioContext.resume().then(() => {
+          if (soundEnabled) startMelody();
+        }).catch(() => {
+          soundEnabled = false;
+          updateSoundButton();
+          announcement.textContent = "No se pudo iniciar el audio. Podés seguir jugando sin sonido.";
+        });
+      }
+
+      function toggleSound() {
+        soundEnabled = !soundEnabled;
+        updateSoundButton();
+        if (!soundEnabled) {
+          if (musicTimer) window.clearInterval(musicTimer);
+          musicTimer = null;
+          if (audioContext && musicGain && effectsGain) {
+            musicGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.04);
+            effectsGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.04);
+          }
+          announcement.textContent = "Sonido desactivado.";
+          return;
+        }
+
+        if (audioContext && musicGain && effectsGain) {
+          musicGain.gain.setTargetAtTime(0.72, audioContext.currentTime, 0.04);
+          effectsGain.gain.setTargetAtTime(0.78, audioContext.currentTime, 0.04);
+        }
+        enableSound();
+        announcement.textContent = "Sonido activado.";
+      }
+
+      function playPickupSound() {
+        if (!audioContext || !soundEnabled) return;
+        const now = audioContext.currentTime;
+        playTone(740, 0.09, "square", 0.13, now, effectsGain, 1480, 4200);
+        playTone(1108.73, 0.16, "sine", 0.09, now + 0.045, effectsGain, 880, 6000);
+        playNoise(0.035, 0.035, "highpass", 3600, now);
+      }
+
+      function playPulseSound() {
+        if (!audioContext || !soundEnabled) return;
+        const now = audioContext.currentTime;
+        [659.25, 830.61, 987.77, 1318.51].forEach((frequency, index) => {
+          playTone(frequency, 0.42, "sine", 0.095, now + index * 0.075, effectsGain, frequency * 1.02, 7000);
+        });
+        playNoise(0.12, 0.045, "highpass", 5200, now + 0.04);
+      }
+
+      function playNoise(duration, volume, filterType, filterFrequency, startAt) {
+        if (!audioContext || !soundEnabled) return;
+        const start = startAt === undefined ? audioContext.currentTime : startAt;
+        const frameCount = Math.max(1, Math.floor(audioContext.sampleRate * duration));
+        const noiseBuffer = audioContext.createBuffer(1, frameCount, audioContext.sampleRate);
+        const noiseData = noiseBuffer.getChannelData(0);
+        for (let index = 0; index < frameCount; index += 1) {
+          noiseData[index] = (Math.random() * 2 - 1) * (1 - index / frameCount);
+        }
+        const noise = audioContext.createBufferSource();
+        const filter = audioContext.createBiquadFilter();
+        const envelope = audioContext.createGain();
+        noise.buffer = noiseBuffer;
+        filter.type = filterType;
+        filter.frequency.setValueAtTime(filterFrequency, start);
+        envelope.gain.setValueAtTime(volume, start);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        noise.connect(filter);
+        filter.connect(envelope);
+        envelope.connect(effectsGain);
+        noise.start(start);
+        noise.stop(start + duration + 0.01);
+      }
+
+      function playCollisionSound() {
+        if (!audioContext || !soundEnabled) return;
+        const now = audioContext.currentTime;
+        playTone(190, 0.34, "sawtooth", 0.18, now, effectsGain, 42, 1400);
+        playNoise(0.2, 0.14, "lowpass", 1100, now);
+      }
+
+      function sameCell(a, b) {
+        return a && b && a.x === b.x && a.y === b.y;
+      }
+
+      function randomCell(excluded) {
+        const available = [];
+        for (let y = 1; y < gridSize - 1; y += 1) {
+          for (let x = 1; x < gridSize - 1; x += 1) {
+            const cell = { x, y };
+            if (!excluded.some((item) => sameCell(item, cell))) available.push(cell);
+          }
+        }
+        return available[Math.floor(Math.random() * available.length)] || { x: 1, y: 1 };
+      }
+
+      function occupiedCells() {
+        return [...snake, ...obstacles, ...(food ? [food] : []), ...(pulse ? [pulse] : [])];
+      }
+
+      function resetGame() {
+        snake = [
+          { x: 9, y: 10 },
+          { x: 8, y: 10 },
+          { x: 7, y: 10 }
+        ];
+        direction = directions.right;
+        nextDirection = direction;
+        obstacles = [
+          { x: 4, y: 5 },
+          { x: 15, y: 5 },
+          { x: 4, y: 15 },
+          { x: 15, y: 15 }
+        ];
+        score = 0;
+        stepDuration = 170;
+        pulse = null;
+        pulseExpiresAt = 0;
+        food = randomCell([...snake, ...obstacles]);
+        updateHud();
+      }
+
+      function updateHud() {
+        scoreElement.textContent = String(score).padStart(2, "0");
+        bestElement.textContent = String(best).padStart(2, "0");
+      }
+
+      function setState(nextState, message) {
+        state = nextState;
+        statusElement.textContent = {
+          ready: "LISTO",
+          armed: "ELEGÍ RUMBO",
+          running: "EN MISIÓN",
+          paused: "PAUSA",
+          over: "MISIÓN FALLIDA"
+        }[state];
+        pauseButton.disabled = state !== "running" && state !== "paused";
+        pauseButton.textContent = state === "paused" ? "Seguir" : "Pausar";
+        startButton.disabled = state === "armed" || state === "running" || state === "paused";
+        startButton.textContent = state === "over" ? "Reintentar" : state === "armed" ? "Elegí un rumbo" : "Iniciar misión";
+        if (message) announcement.textContent = message;
+        draw();
+      }
+
+      function armGame() {
+        enableSound();
+        if (state === "ready" || state === "over") resetGame();
+        lastFrame = 0;
+        accumulator = 0;
+        setState("armed", "Misión lista. Elegí una dirección para despegar.");
+        canvas.focus({ preventScroll: true });
+      }
+
+      function launchGame(initialDirection) {
+        direction = initialDirection;
+        nextDirection = initialDirection;
+        lastFrame = 0;
+        accumulator = 0;
+        setState("running", "Misión iniciada. Recolectá bits y evitá la chatarra.");
+        canvas.focus({ preventScroll: true });
+        requestAnimationFrame(gameLoop);
+      }
+
+      function togglePause() {
+        if (state === "running") {
+          setState("paused", "Misión en pausa.");
+        } else if (state === "paused") {
+          lastFrame = 0;
+          setState("running", "Misión reanudada.");
+          requestAnimationFrame(gameLoop);
+        }
+      }
+
+      function requestDirection(name) {
+        const requested = directions[name];
+        if (!requested) return;
+        if (state === "ready" || state === "over") armGame();
+        if (state === "armed") {
+          launchGame(requested);
+          return;
+        }
+        if (state !== "running") return;
+        if (requested.x === -direction.x && requested.y === -direction.y) return;
+        nextDirection = requested;
+      }
+
+      function addObstacle() {
+        const cell = randomCell([...snake, ...obstacles, food, ...(pulse ? [pulse] : [])]);
+        obstacles.push(cell);
+      }
+
+      function finishGame() {
+        playCollisionSound();
+        if (score > best) {
+          best = score;
+          localStorage.setItem("astroBitsNibbleBest", String(best));
+          updateHud();
+        }
+        setState("over", `Fin de la misión. Puntaje: ${score}.`);
+      }
+
+      function step() {
+        direction = nextDirection;
+        const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+        const grows = sameCell(head, food) || sameCell(head, pulse);
+        const bodyToCheck = grows ? snake : snake.slice(0, -1);
+        if (
+          head.x < 0 || head.x >= gridSize ||
+          head.y < 0 || head.y >= gridSize ||
+          bodyToCheck.some((part) => sameCell(part, head)) ||
+          obstacles.some((obstacle) => sameCell(obstacle, head))
+        ) {
+          finishGame();
+          return;
+        }
+
+        snake.unshift(head);
+        if (sameCell(head, food)) {
+          playPickupSound();
+          score += 10;
+          stepDuration = Math.max(95, 170 - Math.floor(score / 50) * 8);
+          food = randomCell(occupiedCells());
+          if (score % 50 === 0) {
+            addObstacle();
+            announcement.textContent = "¡La chatarra aumenta! Nuevo obstáculo en el sector.";
+          }
+        } else if (sameCell(head, pulse)) {
+          playPulseSound();
+          score += 30;
+          pulse = null;
+          pulseExpiresAt = 0;
+          announcement.textContent = "¡Pulso estelar recuperado! Más 30 puntos.";
+        } else {
+          snake.pop();
+        }
+
+        updateHud();
+        draw();
+      }
+
+      function maybeSpawnPulse(now) {
+        if (!pulse && score >= 20 && now - pulseExpiresAt > 8500) {
+          pulse = randomCell(occupiedCells());
+          pulseExpiresAt = now;
+          if (audioContext && soundEnabled) playTone(880, 0.28, "sine", 0.08, audioContext.currentTime, effectsGain);
+          announcement.textContent = "¡Apareció un pulso estelar! Alcanzalo antes de que desaparezca.";
+        } else if (pulse && now - pulseExpiresAt > 4500) {
+          pulse = null;
+          pulseExpiresAt = now;
+          announcement.textContent = "El pulso estelar se desvaneció.";
+        }
+      }
+
+      function gameLoop(timestamp) {
+        if (state !== "running") return;
+        if (!lastFrame) lastFrame = timestamp;
+        const elapsed = Math.min(timestamp - lastFrame, 250);
+        lastFrame = timestamp;
+        accumulator += elapsed;
+        maybeSpawnPulse(timestamp);
+        while (accumulator >= stepDuration && state === "running") {
+          step();
+          accumulator -= stepDuration;
+        }
+        if (state === "running") requestAnimationFrame(gameLoop);
+      }
+
+      function drawCell(cell, color, inset) {
+        const padding = inset || 4;
+        ctx.fillStyle = color;
+        ctx.fillRect(
+          cell.x * cellSize + padding,
+          cell.y * cellSize + padding,
+          cellSize - padding * 2,
+          cellSize - padding * 2
+        );
+      }
+
+      function draw() {
+        ctx.fillStyle = "#080b1b";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (const star of stars) {
+          ctx.globalAlpha = star.alpha;
+          ctx.fillStyle = "#dffcff";
+          ctx.fillRect(star.x, star.y, star.size, star.size);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.strokeStyle = "rgba(0, 245, 255, .07)";
+        ctx.lineWidth = 1;
+        for (let line = 0; line <= gridSize; line += 1) {
+          const point = line * cellSize + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(point, 0);
+          ctx.lineTo(point, canvas.height);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, point);
+          ctx.lineTo(canvas.width, point);
+          ctx.stroke();
+        }
+
+        for (const obstacle of obstacles) {
+          const cx = (obstacle.x + 0.5) * cellSize;
+          const cy = (obstacle.y + 0.5) * cellSize;
+          ctx.fillStyle = "rgba(255, 232, 74, .17)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, cellSize * .42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#ffe84a";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx - 7, cy - 6);
+          ctx.lineTo(cx + 6, cy + 7);
+          ctx.moveTo(cx + 6, cy - 7);
+          ctx.lineTo(cx - 6, cy + 6);
+          ctx.stroke();
+        }
+
+        if (food) {
+          ctx.shadowColor = "#00f5ff";
+          ctx.shadowBlur = 14;
+          drawCell(food, "#00f5ff", 7);
+          ctx.shadowBlur = 0;
+        }
+
+        if (pulse) {
+          const cx = (pulse.x + 0.5) * cellSize;
+          const cy = (pulse.y + 0.5) * cellSize;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(Math.PI / 4);
+          ctx.shadowColor = "#ff37e8";
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = "#ff37e8";
+          ctx.fillRect(-7, -7, 14, 14);
+          ctx.restore();
+          ctx.shadowBlur = 0;
+        }
+
+        snake.forEach((part, index) => {
+          ctx.shadowColor = index === 0 ? "#ff37e8" : "#00f5ff";
+          ctx.shadowBlur = index === 0 ? 14 : 7;
+          drawCell(part, index === 0 ? "#ff37e8" : `rgba(0, 245, 255, ${Math.max(.5, 1 - index * .035)})`, index === 0 ? 3 : 4);
+        });
+        ctx.shadowBlur = 0;
+
+        if (snake && snake.length) {
+          const head = snake[0];
+          const eyeOffsetX = direction.x === 0 ? 6 : direction.x * 7;
+          const eyeOffsetY = direction.y === 0 ? 6 : direction.y * 7;
+          ctx.fillStyle = "#070713";
+          ctx.fillRect(head.x * cellSize + cellSize / 2 + eyeOffsetX - 2, head.y * cellSize + cellSize / 2 + eyeOffsetY - 2, 4, 4);
+          if (direction.x === 0) {
+            ctx.fillRect(head.x * cellSize + 9, head.y * cellSize + cellSize / 2 + eyeOffsetY - 2, 4, 4);
+          } else {
+            ctx.fillRect(head.x * cellSize + cellSize / 2 + eyeOffsetX - 2, head.y * cellSize + 9, 4, 4);
+          }
+        }
+
+        if (state !== "running") {
+          ctx.fillStyle = "rgba(7, 7, 19, .65)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.textAlign = "center";
+          ctx.shadowColor = "#00f5ff";
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = state === "over" ? "#ff37e8" : "#00f5ff";
+          ctx.font = "bold 28px 'Courier New', monospace";
+          ctx.fillText(
+            state === "paused" ? "PAUSA" : state === "over" ? "MISIÓN FALLIDA" : state === "armed" ? "ELEGÍ TU RUMBO" : "NIBBLE CÓSMICO",
+            canvas.width / 2,
+            canvas.height / 2 - 8
+          );
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#d3d9e8";
+          ctx.font = "16px 'Courier New', monospace";
+          ctx.fillText(
+            state === "paused" ? "Pulsá seguir o espacio" : state === "over" ? `PUNTAJE ${score} · REINTENTÁ` : state === "armed" ? "LA NAVE DESPEGA AL PRIMER GIRO" : "PULSÁ INICIAR PARA JUGAR",
+            canvas.width / 2,
+            canvas.height / 2 + 25
+          );
+        }
+      }
+
+      document.addEventListener("keydown", (event) => {
+        const key = event.key.toLowerCase();
+        const keyDirections = {
+          arrowup: "up", w: "up",
+          arrowdown: "down", s: "down",
+          arrowleft: "left", a: "left",
+          arrowright: "right", d: "right"
+        };
+        if (keyDirections[key]) {
+          event.preventDefault();
+          requestDirection(keyDirections[key]);
+        } else if (key === " " || key === "spacebar") {
+          event.preventDefault();
+          if (state === "ready" || state === "over") armGame();
+          else togglePause();
+        }
+      });
+
+      document.querySelectorAll("[data-direction]").forEach((button) => {
+        button.addEventListener("click", () => requestDirection(button.dataset.direction));
+      });
+
+      startButton.addEventListener("click", armGame);
+      pauseButton.addEventListener("click", togglePause);
+      soundButton.addEventListener("click", toggleSound);
+
+      canvas.addEventListener("pointerdown", (event) => {
+        swipeStart = { x: event.clientX, y: event.clientY };
+        canvas.setPointerCapture(event.pointerId);
+      });
+
+      canvas.addEventListener("pointerup", (event) => {
+        if (!swipeStart) return;
+        const deltaX = event.clientX - swipeStart.x;
+        const deltaY = event.clientY - swipeStart.y;
+        swipeStart = null;
+        if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < 18) return;
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+          requestDirection(deltaX > 0 ? "right" : "left");
+        } else {
+          requestDirection(deltaY > 0 ? "down" : "up");
+        }
+      });
+
+      canvas.addEventListener("pointercancel", () => { swipeStart = null; });
+
+      resetGame();
+      updateSoundButton();
+      setState("ready");
+    })();
+  </script>
+</body>
+</html>
