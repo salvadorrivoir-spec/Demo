@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070713">
-  <meta name="description" content="Volvé a los 80 con ASTRO BITS: destruí asteroides y enfrentá al UFO. Gratis, en PC o móvil y sin descargas.">
+  <meta name="description" content="Volvé a los 80 con ASTRO BITS: destruí asteroides, enfrentá al UFO y probá minijuegos como Nibble Cósmico y Reactor Cósmico.">
   <meta property="og:title" content="ASTRO BITS · 80s Arcade">
-  <meta property="og:description" content="Destruí asteroides y al UFO enemigo. Jugá gratis en PC o móvil, sin descargas.">
+  <meta property="og:description" content="Destruí asteroides, enfrentá al UFO y probá Nibble Cósmico y Reactor Cósmico. Jugá gratis en PC o móvil.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://salvadorrivoir-spec.github.io/Demo/">
   <meta property="og:image" content="https://salvadorrivoir-spec.github.io/Demo/preview.jpg">
@@ -231,6 +231,39 @@
       box-shadow: 0 0 26px rgba(0, 245, 255, .13);
     }
 
+    .reactor-art {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      aspect-ratio: 1;
+      padding: clamp(12px, 3vw, 22px);
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(35, 18, 83, .78), transparent 76%),
+        #080b1b;
+    }
+
+    .reactor-tile {
+      display: grid;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid rgba(0, 245, 255, .45);
+      border-radius: 7px;
+      color: #061116;
+      background: #00f5ff;
+      box-shadow: 0 0 15px rgba(0, 245, 255, .2);
+      font-size: clamp(16px, 3vw, 28px);
+      font-weight: 900;
+      text-shadow: 0 1px rgba(255, 255, 255, .35);
+    }
+
+    .reactor-tile-4 { color: #190d28; background: #ff37e8; border-color: #ff37e8; }
+    .reactor-tile-8 { color: #10152b; background: #ffe84a; border-color: #ffe84a; }
+    .reactor-tile-16 { color: #071b1d; background: #55ffb0; border-color: #55ffb0; }
+    .reactor-tile-32 { color: #fff; background: #725dff; border-color: #a397ff; }
+    .reactor-tile-64 { color: #fff; background: #ff704d; border-color: #ff9a76; }
+    .reactor-tile-128 { color: #fff; background: #3877ff; border-color: #79a4ff; font-size: clamp(13px, 2.4vw, 22px); }
+    .reactor-tile-empty { color: var(--cyan); background: rgba(0, 245, 255, .05); box-shadow: inset 0 0 14px rgba(0, 245, 255, .08); }
+
     .features {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -312,8 +345,8 @@
             <a class="button button-share" id="whatsappShare" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
               <span aria-hidden="true">↗</span> Compartir por WhatsApp
             </a>
-            <a class="button" href="#demo">
-              <span aria-hidden="true">✦</span> Ver DEMO
+            <a class="button" href="#arcade">
+              <span aria-hidden="true">✦</span> Ver Arcade
             </a>
           </div>
           <p class="fine-print">PC · MÓVIL · SIN DESCARGAS</p>
@@ -324,7 +357,7 @@
         </div>
       </section>
 
-      <section class="demo-section" id="demo" aria-labelledby="demo-title">
+      <section class="demo-section" id="arcade" aria-labelledby="demo-title">
         <div>
           <p class="eyebrow">AstroBits presenta · Nivel 01</p>
           <h2 id="demo-title">Nibble Cósmico</h2>
@@ -340,6 +373,31 @@
           <p class="fine-print">FLECHAS / WASD · CONTROLES TÁCTILES · SONIDO SINTETIZADO</p>
         </div>
         <img class="demo-art" src="demo-share.jpg" alt="Vista promocional del demo Nibble Cósmico: serpiente neon, bits y obstáculos espaciales">
+      </section>
+
+      <section class="demo-section" id="reactor-cosmico" aria-labelledby="reactor-title">
+        <div>
+          <p class="eyebrow">AstroBits presenta · Nivel 02</p>
+          <h2 id="reactor-title">Reactor Cósmico</h2>
+          <p class="demo-copy">Combiná núcleos de energía iguales en un tablero 4×4. Deslizá para fusionarlos, sumá puntos y llevá el reactor hasta 2048.</p>
+          <div class="actions">
+            <a class="button button-primary" href="reactor-cosmico.html">
+              <span aria-hidden="true">▶</span> Jugar Reactor
+            </a>
+          </div>
+          <p class="fine-print">FLECHAS / WASD · CONTROLES TÁCTILES · RÉCORD GUARDADO</p>
+        </div>
+        <div class="demo-art reactor-art" role="img" aria-label="Tablero neon de Reactor Cósmico con núcleos de energía">
+          <span class="reactor-tile reactor-tile-2">2</span>
+          <span class="reactor-tile reactor-tile-4">4</span>
+          <span class="reactor-tile reactor-tile-8">8</span>
+          <span class="reactor-tile reactor-tile-16">16</span>
+          <span class="reactor-tile reactor-tile-32">32</span>
+          <span class="reactor-tile reactor-tile-64">64</span>
+          <span class="reactor-tile reactor-tile-128">128</span>
+          <span class="reactor-tile reactor-tile-empty">✦</span>
+          <span class="reactor-tile reactor-tile-empty">✧</span>
+        </div>
       </section>
 
       <section class="features" aria-label="Características del juego">
