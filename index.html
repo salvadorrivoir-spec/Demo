@@ -8,8 +8,8 @@
   <meta property="og:title" content="ASTRO BITS · 80s Arcade">
   <meta property="og:description" content="Destruí asteroides y al UFO enemigo. Jugá gratis en PC o móvil, sin descargas.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://comfy-pika-5f6b6d.netlify.app/">
-  <meta property="og:image" content="https://comfy-pika-5f6b6d.netlify.app/preview.jpg">
+  <meta property="og:url" content="https://salvadorrivoir-spec.github.io/Demo/">
+  <meta property="og:image" content="https://salvadorrivoir-spec.github.io/Demo/preview.jpg">
   <meta property="og:locale" content="es_AR">
   <meta name="twitter:card" content="summary_large_image">
   <title>ASTRO BITS · 80s Arcade</title>
@@ -192,6 +192,45 @@
       height: auto;
     }
 
+    .demo-section {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: clamp(24px, 5vw, 52px);
+      margin-top: 70px;
+      padding: clamp(18px, 4vw, 32px);
+      border: 1px solid rgba(255, 55, 232, .36);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(24, 14, 48, .9), rgba(8, 11, 27, .92));
+      box-shadow: 0 0 32px rgba(255, 55, 232, .1), inset 0 0 24px rgba(0, 245, 255, .04);
+    }
+
+    .demo-section h2 {
+      margin: 0;
+      color: var(--pink);
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1;
+      letter-spacing: -.06em;
+      text-shadow: 0 0 22px rgba(255, 55, 232, .32);
+    }
+
+    .demo-copy {
+      margin: 16px 0 20px;
+      color: #d3d9e8;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .demo-art {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid rgba(0, 245, 255, .5);
+      border-radius: 9px;
+      box-shadow: 0 0 26px rgba(0, 245, 255, .13);
+    }
+
     .features {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -241,6 +280,8 @@
       .hero { grid-template-columns: 1fr; gap: 30px; }
       .intro { font-size: 16px; }
       .preview { grid-row: 1; }
+      .demo-section { grid-template-columns: 1fr; gap: 20px; margin-top: 42px; }
+      .demo-art { grid-row: 1; }
       .features { grid-template-columns: 1fr; gap: 10px; margin-top: 42px; }
       .feature { padding: 15px; }
       footer { margin-top: 36px; }
@@ -271,8 +312,8 @@
             <a class="button button-share" id="whatsappShare" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
               <span aria-hidden="true">↗</span> Compartir por WhatsApp
             </a>
-            <a class="button" href="nibble-cosmico.html">
-              <span aria-hidden="true">✦</span> Prototipo: Nibble Cósmico
+            <a class="button" href="#demo">
+              <span aria-hidden="true">✦</span> Ver DEMO
             </a>
           </div>
           <p class="fine-print">PC · MÓVIL · SIN DESCARGAS</p>
@@ -281,6 +322,24 @@
         <div class="preview">
           <img src="preview.jpg" alt="ASTRO BITS: videojuego arcade de asteroides con estética neon de los años 80">
         </div>
+      </section>
+
+      <section class="demo-section" id="demo" aria-labelledby="demo-title">
+        <div>
+          <p class="eyebrow">AstroBits presenta · Nivel 01</p>
+          <h2 id="demo-title">Nibble Cósmico</h2>
+          <p class="demo-copy">Un nuevo desafío arcade: recolectá bits, esquivá chatarra espacial y perseguí el pulso estelar. Jugable en PC y móvil.</p>
+          <div class="actions">
+            <a class="button button-primary" href="nibble-cosmico.html">
+              <span aria-hidden="true">▶</span> Jugar DEMO
+            </a>
+            <a class="button button-share" id="demoWhatsappShare" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+              <span aria-hidden="true">↗</span> Compartir DEMO
+            </a>
+          </div>
+          <p class="fine-print">FLECHAS / WASD · CONTROLES TÁCTILES · SONIDO SINTETIZADO</p>
+        </div>
+        <img class="demo-art" src="demo-share.jpg" alt="Vista promocional del demo Nibble Cósmico: serpiente neon, bits y obstáculos espaciales">
       </section>
 
       <section class="features" aria-label="Características del juego">
@@ -306,10 +365,12 @@
   </div>
 
   <script>
-    const gameUrl = "https://comfy-pika-5f6b6d.netlify.app/";
-    const shareText = `🚀 ¡Probá ASTRO BITS! Destruí asteroides y enfrentá al UFO en este arcade gratis para PC y móvil, sin descargas: ${gameUrl}`;
+    const demoUrl = "https://salvadorrivoir-spec.github.io/Demo/nibble-cosmico.html";
+    const shareText = `🚀 ¡Probá el DEMO de ASTRO BITS: Nibble Cósmico! Recolectá bits y esquivá la chatarra espacial. Jugalo gratis en PC y móvil: ${demoUrl}`;
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
     document.getElementById("whatsappShare").href =
-      `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+      whatsappUrl;
+    document.getElementById("demoWhatsappShare").href = whatsappUrl;
   </script>
 </body>
 </html>
